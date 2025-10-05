@@ -1,0 +1,67 @@
+-- Criação das Tabelas do Banco de Dados para o Cenário da Oficina
+
+CREATE TABLE Cliente (
+    id_cliente INT PRIMARY KEY,
+    nome VARCHAR(100),
+    cpf VARCHAR(11)
+);
+
+CREATE TABLE Veiculo (
+    id_veiculo INT PRIMARY KEY,
+    marca VARCHAR(50),
+    modelo VARCHAR(50),
+    ano INT
+);
+
+CREATE TABLE Servico (
+    id_servico INT PRIMARY KEY,
+    descricao VARCHAR(100),
+    valor DECIMAL(10,2)
+);
+
+CREATE TABLE OrdemServico (
+    id_ordem_servico INT PRIMARY KEY,
+    id_cliente INT,
+    id_veiculo INT,
+    data_entrada DATE,
+    data_saida DATE,
+    total_servicos DECIMAL(10,2),
+    FOREIGN KEY (id_cliente) REFERENCES Cliente(id_cliente),
+    FOREIGN KEY (id_veiculo) REFERENCES Veiculo(id_veiculo)
+);
+
+CREATE TABLE ServicoRealizado (
+    id_servico_realizado INT PRIMARY KEY,
+    id_ordem_servico INT,
+    id_servico INT,
+    FOREIGN KEY (id_ordem_servico) REFERENCES OrdemServico(id_ordem_servico),
+    FOREIGN KEY (id_servico) REFERENCES Servico(id_servico)
+);
+-- Exemplos de Queries SQL para consultas no Cenário da Oficina
+
+-- Recuperação simples de clientes
+SELECT * FROM Cliente;
+
+-- Filtro de veículos por marca
+SELECT * FROM Veiculo WHERE marca = 'Toyota';
+
+-- Expressão para calcular o total de cada Ordem de Serviço
+SELECT id_ordem_servico, SUM(total_servicos) AS total_ordem_servico
+FROM OrdemServico
+GROUP BY id_ordem_servico;
+
+-- Ordenação dos serviços por valor
+SELECT * FROM Servico ORDER BY valor DESC;
+
+-- Condição de filtro aos grupos para encontrar valores totais de serviços por cliente
+SELECT c.nome AS cliente, SUM(os.total_servicos) AS total_servicos
+FROM Cliente c
+JOIN OrdemServico os ON c.id_cliente = os.id_cliente
+GROUP BY c.nome
+HAVING SUM(os.total_servicos) > 1000;
+
+-- Junção para exibir detalhes de serviços realizados em cada Ordem de Serviço
+SELECT os.id_ordem_servico, s.descricao, s.valor
+FROM OrdemServico os
+JOIN ServicoRealizado sr ON os.id_ordem_servico = sr.id_ordem_servico
+JOIN Servico s ON sr.id_servico = s.id_servico;
